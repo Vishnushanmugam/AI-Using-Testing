@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-Enhanced QA Process</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:wght@400;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050810;
+    --surface: #0d1117;
+    --surface2: #131820;
+    --border: rgba(255,255,255,0.07);
+    --accent1: #00e5ff;
+    --accent2: #7c3aed;
+    --accent3: #f59e0b;
+    --accent4: #10b981;
+    --accent5: #f43f5e;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --glow1: rgba(0,229,255,0.15);
+    --glow2: rgba(124,58,237,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 1rem 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(5,8,16,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 1.1rem;
+    background: linear-gradient(135deg, var(--accent1), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    letter-spacing: -0.02em;
+  }
+  .nav-links { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .nav-links a {
+    color: var(--muted); font-size: 0.78rem; text-decoration: none;
+    padding: 0.3rem 0.75rem; border-radius: 99px;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+    font-family: 'Space Mono', monospace;
+  }
+  .nav-links a:hover {
+    color: var(--accent1); border-color: var(--accent1);
+    background: rgba(0,229,255,0.05);
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 8rem 2rem 4rem;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(0,229,255,0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 50% at 20% 80%, rgba(124,58,237,0.1) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 80% 80%, rgba(245,158,11,0.06) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.4rem 1.2rem; border-radius: 99px;
+    border: 1px solid rgba(0,229,255,0.3);
+    background: rgba(0,229,255,0.05);
+    color: var(--accent1); font-size: 0.8rem; font-family: 'Space Mono', monospace;
+    margin-bottom: 2rem;
+    animation: fadeUp 0.6s ease both;
+  }
+  .hero-badge::before { content: '●'; font-size: 0.6rem; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.5rem, 7vw, 5.5rem);
+    font-weight: 800; line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.7s 0.1s ease both;
+  }
+  .hero h1 span {
+    background: linear-gradient(135deg, var(--accent1) 0%, var(--accent2) 50%, var(--accent3) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero p {
+    max-width: 640px; color: var(--muted);
+    font-size: 1.1rem; line-height: 1.7;
+    margin-bottom: 3rem;
+    animation: fadeUp 0.7s 0.2s ease both;
+  }
+  .hero-cta {
+    display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+    animation: fadeUp 0.7s 0.3s ease both;
+  }
+  .btn-primary {
+    padding: 0.9rem 2rem; border-radius: 8px;
+    background: linear-gradient(135deg, var(--accent1), var(--accent2));
+    color: #fff; font-weight: 600; font-family: 'Syne', sans-serif;
+    text-decoration: none; border: none; cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 0 30px rgba(0,229,255,0.3);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 50px rgba(0,229,255,0.5); }
+  .btn-secondary {
+    padding: 0.9rem 2rem; border-radius: 8px;
+    border: 1px solid var(--border); color: var(--text);
+    text-decoration: none; font-weight: 500;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--accent1); background: rgba(0,229,255,0.05); }
+
+  /* grid bg */
+  .hero-grid {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 50px 50px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SECTION WRAPPER ── */
+  section {
+    padding: 6rem 2rem;
+    max-width: 1300px;
+    margin: 0 auto;
+  }
+  .section-full {
+    max-width: 100%;
+    padding: 6rem 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .section-inner { max-width: 1300px; margin: 0 auto; padding: 0 2rem; }
+
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--accent1); margin-bottom: 0.75rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .section-label::before { content: '//'; opacity: 0.5; }
+
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 800; letter-spacing: -0.025em;
+    line-height: 1.15; margin-bottom: 1rem;
+  }
+  .subtitle { color: var(--muted); font-size: 1.05rem; max-width: 600px; line-height: 1.7; }
+
+  /* ── PHASE CARDS ── */
+  .phases-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+
+  .phase-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    position: relative; overflow: hidden;
+    transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+  }
+  .phase-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(0,229,255,0.25);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 40px rgba(0,229,255,0.05);
+  }
+  .phase-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--card-accent, linear-gradient(90deg, var(--accent1), var(--accent2)));
+    border-radius: 16px 16px 0 0;
+  }
+  .phase-card::after {
+    content: '';
+    position: absolute; top: -40px; right: -40px;
+    width: 160px; height: 160px; border-radius: 50%;
+    background: var(--card-glow, var(--glow1));
+    pointer-events: none;
+    transition: transform 0.3s;
+  }
+  .phase-card:hover::after { transform: scale(1.3); }
+
+  .phase-number {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem; color: var(--muted);
+    letter-spacing: 0.1em; margin-bottom: 0.75rem;
+  }
+  .phase-icon {
+    font-size: 2rem; margin-bottom: 0.75rem; display: block;
+  }
+  .phase-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.2rem; font-weight: 700;
+    margin-bottom: 1rem; letter-spacing: -0.01em;
+  }
+
+  /* tool chips */
+  .tools-list {
+    display: flex; flex-wrap: wrap; gap: 0.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .tool-chip {
+    padding: 0.3rem 0.75rem; border-radius: 99px;
+    font-size: 0.75rem; font-weight: 500; font-family: 'Space Mono', monospace;
+    border: 1px solid;
+    white-space: nowrap;
+  }
+  .chip-ai { color: var(--accent1); border-color: rgba(0,229,255,0.3); background: rgba(0,229,255,0.06); }
+  .chip-tool { color: var(--accent3); border-color: rgba(245,158,11,0.3); background: rgba(245,158,11,0.06); }
+  .chip-mandatory { color: var(--accent5); border-color: rgba(244,63,94,0.3); background: rgba(244,63,94,0.06); }
+  .chip-claude { color: var(--accent4); border-color: rgba(16,185,129,0.3); background: rgba(16,185,129,0.06); }
+
+  .tool-desc { color: var(--muted); font-size: 0.88rem; line-height: 1.6; }
+
+  /* tool detail expand */
+  .tool-item {
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .tool-item:last-child { border-bottom: none; }
+  .tool-name {
+    font-weight: 600; font-size: 0.95rem; margin-bottom: 0.3rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .tool-detail { color: var(--muted); font-size: 0.83rem; line-height: 1.55; }
+
+  /* ── COMPARISON TABLE ── */
+  .compare-section {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 6rem 2rem;
+  }
+  .compare-inner { max-width: 1300px; margin: 0 auto; }
+
+  .table-wrap { overflow-x: auto; margin-top: 2.5rem; border-radius: 16px; border: 1px solid var(--border); }
+  table {
+    width: 100%; border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+  thead tr { background: rgba(0,229,255,0.05); border-bottom: 2px solid rgba(0,229,255,0.2); }
+  th {
+    padding: 1.1rem 1.2rem; text-align: left;
+    font-family: 'Syne', sans-serif; font-size: 0.85rem; letter-spacing: 0.02em;
+    color: var(--accent1);
+  }
+  td {
+    padding: 1rem 1.2rem; border-bottom: 1px solid var(--border);
+    vertical-align: top; line-height: 1.55;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:nth-child(even) td { background: rgba(255,255,255,0.015); }
+  tr:hover td { background: rgba(0,229,255,0.03); }
+
+  .td-phase {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.78rem; color: var(--accent3); font-weight: 700;
+    white-space: nowrap;
+  }
+  .td-old { color: #94a3b8; }
+  .td-new { color: var(--text); }
+  .td-new strong { color: var(--accent1); }
+
+  /* ── CLAUDE SECTION ── */
+  .claude-section {
+    padding: 6rem 2rem;
+  }
+  .claude-inner { max-width: 1300px; margin: 0 auto; }
+
+  .claude-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    margin-top: 3rem;
+  }
+  @media (max-width: 900px) { .claude-grid { grid-template-columns: 1fr; } }
+
+  /* flow diagram */
+  .flow-wrap {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 16px; padding: 2rem;
+    position: relative;
+  }
+  .flow-title {
+    font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700;
+    margin-bottom: 1.5rem; color: var(--accent4);
+  }
+  .flow-step {
+    display: flex; align-items: flex-start; gap: 1rem;
+    padding: 0.85rem 0;
+    position: relative;
+  }
+  .flow-step:not(:last-child)::after {
+    content: '';
+    position: absolute; left: 1.15rem; top: calc(100% - 16px);
+    width: 2px; height: 32px;
+    background: linear-gradient(to bottom, var(--accent4), transparent);
+  }
+  .flow-dot {
+    width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+    background: rgba(16,185,129,0.15);
+    border: 2px solid var(--accent4);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.65rem; color: var(--accent4);
+    font-family: 'Space Mono', monospace; font-weight: 700;
+    margin-top: 2px;
+  }
+  .flow-text { font-size: 0.9rem; line-height: 1.5; }
+  .flow-text strong { color: var(--accent4); }
+
+  /* comparison cards */
+  .compare-cards {
+    display: grid; gap: 1rem;
+  }
+  .compare-card {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.4rem;
+  }
+  .compare-card-title {
+    font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700;
+    margin-bottom: 0.75rem;
+    display: flex; align-items: center; gap: 0.6rem;
+  }
+  .compare-card-title .badge {
+    font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 4px;
+    font-family: 'Space Mono', monospace;
+  }
+  .badge-claude { background: rgba(16,185,129,0.2); color: var(--accent4); }
+  .badge-chatgpt { background: rgba(245,158,11,0.2); color: var(--accent3); }
+  .badge-gemini { background: rgba(0,229,255,0.15); color: var(--accent1); }
+
+  .compare-rows { display: grid; gap: 0.4rem; }
+  .compare-row {
+    display: flex; align-items: baseline; gap: 0.5rem;
+    font-size: 0.84rem; color: var(--muted);
+  }
+  .compare-row::before { content: '›'; color: var(--accent4); flex-shrink: 0; }
+  .compare-row.neutral::before { color: var(--accent3); }
+  .compare-row.neutral2::before { color: var(--accent1); }
+
+  /* winner badge */
+  .winner-strip {
+    margin-top: 1.5rem; padding: 1rem 1.5rem; border-radius: 12px;
+    background: linear-gradient(135deg, rgba(16,185,129,0.1), rgba(0,229,255,0.06));
+    border: 1px solid rgba(16,185,129,0.3);
+    font-size: 0.9rem; line-height: 1.6;
+  }
+  .winner-strip strong { color: var(--accent4); }
+
+  /* ── TOOL DEEP DIVE ── */
+  .tool-deep {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 6rem 2rem;
+  }
+  .tool-deep-inner { max-width: 1300px; margin: 0 auto; }
+
+  .phases-detail {
+    display: grid;
+    gap: 2rem; margin-top: 3rem;
+  }
+  .phase-detail-card {
+    border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+  }
+  .phase-detail-header {
+    padding: 1.25rem 1.75rem;
+    display: flex; align-items: center; gap: 1rem;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255,255,255,0.02);
+  }
+  .phase-detail-icon { font-size: 1.5rem; }
+  .phase-detail-title {
+    font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700;
+  }
+  .phase-detail-body {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 0; padding: 0;
+  }
+  .tool-card {
+    padding: 1.4rem 1.75rem;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .tool-card:nth-child(n) { border-right: 1px solid var(--border); }
+  .tool-card-name {
+    font-weight: 700; font-size: 0.95rem; margin-bottom: 0.3rem;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .tool-card-desc { color: var(--muted); font-size: 0.82rem; line-height: 1.55; }
+  .tool-type-tag {
+    font-size: 0.65rem; padding: 0.15rem 0.45rem; border-radius: 4px;
+    font-family: 'Space Mono', monospace; text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .tag-ai { background: rgba(0,229,255,0.15); color: var(--accent1); }
+  .tag-platform { background: rgba(245,158,11,0.15); color: var(--accent3); }
+  .tag-mandatory { background: rgba(244,63,94,0.15); color: var(--accent5); }
+  .tag-claude { background: rgba(16,185,129,0.15); color: var(--accent4); }
+  .tag-management { background: rgba(124,58,237,0.2); color: #a78bfa; }
+
+  /* ── STATS STRIP ── */
+  .stats-strip {
+    padding: 4rem 2rem;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+  .stats-inner {
+    max-width: 1300px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 2rem;
+  }
+  .stat-item { text-align: center; }
+  .stat-num {
+    font-family: 'Syne', sans-serif; font-size: 2.8rem; font-weight: 800;
+    letter-spacing: -0.03em; line-height: 1;
+    background: linear-gradient(135deg, var(--accent1), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .stat-label { color: var(--muted); font-size: 0.85rem; margin-top: 0.4rem; }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 3rem 2rem;
+    border-top: 1px solid var(--border);
+    text-align: center; color: var(--muted); font-size: 0.85rem;
+  }
+  footer span { color: var(--accent1); }
+
+  /* ── SCROLL ANIMATIONS ── */
+  .reveal {
+    opacity: 0; transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .reveal.visible { opacity: 1; transform: none; }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* responsive */
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .phases-grid { grid-template-columns: 1fr; }
+    .phase-detail-body { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">AI-Enhanced QA</div>
+  <div class="nav-links">
+    <a href="#phases">Phases</a>
+    <a href="#old-vs-new">Old vs New</a>
+    <a href="#claude">Claude AI</a>
+    <a href="#tools">Tool Deep Dive</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-badge">AI-Powered Quality Engineering</div>
+  <h1>The <span>AI-Enhanced</span><br>QA Process</h1>
+  <p>Stop repeating the same manual tasks. Pivot to a Human-in-the-Loop model — where AI handles the heavy lifting and your team focuses on critical thinking, exploratory testing, and quality decisions.</p>
+  <div class="hero-cta">
+    <a href="#phases" class="btn-primary">Explore Phases</a>
+    <a href="#claude" class="btn-secondary">See Claude AI in Action</a>
+  </div>
+</div>
+
+<!-- STATS STRIP -->
+<div class="stats-strip">
+  <div class="stats-inner">
+    <div class="stat-item reveal">
+      <div class="stat-num">80–90%</div>
+      <div class="stat-label">Test scenarios auto-generated from PRD</div>
+    </div>
+    <div class="stat-item reveal reveal-delay-1">
+      <div class="stat-num">85%</div>
+      <div class="stat-label">Lower test maintenance costs reported</div>
+    </div>
+    <div class="stat-item reveal reveal-delay-2">
+      <div class="stat-num">5</div>
+      <div class="stat-label">AI-powered QA phases covered</div>
+    </div>
+    <div class="stat-item reveal reveal-delay-3">
+      <div class="stat-num">2000+</div>
+      <div class="stat-label">Browser &amp; OS combos via BrowserStack</div>
+    </div>
+    <div class="stat-item reveal reveal-delay-4">
+      <div class="stat-num">⚡</div>
+      <div class="stat-label">Minutes instead of hours for test plans</div>
+    </div>
+  </div>
+</div>
+
+<!-- PHASES OVERVIEW -->
+<section id="phases">
+  <div class="section-label">QA Lifecycle</div>
+  <h2>5 AI-Augmented Phases</h2>
+  <p class="subtitle">Every phase of the QA lifecycle enhanced with the right AI tools — mandatory platforms, AI assistants, and Claude-native capabilities.</p>
+
+  <div class="phases-grid">
+
+    <!-- Phase 1 -->
+    <div class="phase-card reveal" style="--card-accent: linear-gradient(90deg,#00e5ff,#7c3aed); --card-glow: rgba(0,229,255,0.12);">
+      <div class="phase-number">PHASE 01</div>
+      <span class="phase-icon">📋</span>
+      <div class="phase-title">Test Planning &amp; Documentation</div>
+      <div class="tools-list">
+        <span class="tool-chip chip-claude">Claude AI</span>
+        <span class="tool-chip chip-ai">ChatGPT</span>
+        <span class="tool-chip chip-tool">Notion AI</span>
+        <span class="tool-chip chip-tool">Confluence AI</span>
+        <span class="tool-chip chip-mandatory">Testomat.io ★</span>
+      </div>
+      <div class="tool-desc">Feed your PRD or Jira ticket into Claude or ChatGPT and instantly generate a structured test plan with scope, strategy, risk analysis, estimation, and entry/exit criteria — in minutes rather than hours. Notion AI and Confluence AI auto-generate documentation directly inside your workspace.</div>
+    </div>
+
+    <!-- Phase 2 -->
+    <div class="phase-card reveal reveal-delay-1" style="--card-accent: linear-gradient(90deg,#f59e0b,#f43f5e); --card-glow: rgba(245,158,11,0.1);">
+      <div class="phase-number">PHASE 02</div>
+      <span class="phase-icon">✍️</span>
+      <div class="phase-title">Test Case Writing</div>
+      <div class="tools-list">
+        <span class="tool-chip chip-claude">Claude AI</span>
+        <span class="tool-chip chip-mandatory">Testomat.io ★</span>
+        <span class="tool-chip chip-tool">TestRail</span>
+        <span class="tool-chip chip-ai">GitHub Copilot</span>
+        <span class="tool-chip chip-ai">Cursor</span>
+      </div>
+      <div class="tool-desc">Claude writes positive, negative, boundary, and edge test cases automatically from requirements. Testomat.io and TestRail manage both manual and automated cases in one workflow. GitHub Copilot and Cursor generate full Selenium/Playwright scripts from plain-English comments.</div>
+    </div>
+
+    <!-- Phase 3 -->
+    <div class="phase-card reveal reveal-delay-2" style="--card-accent: linear-gradient(90deg,#7c3aed,#10b981); --card-glow: rgba(124,58,237,0.12);">
+      <div class="phase-number">PHASE 03</div>
+      <span class="phase-icon">🤖</span>
+      <div class="phase-title">Test Automation</div>
+      <div class="tools-list">
+        <span class="tool-chip chip-mandatory">Mabl ★</span>
+        <span class="tool-chip chip-tool">Katalon Studio</span>
+        <span class="tool-chip chip-tool">ACCELQ</span>
+        <span class="tool-chip chip-tool">Testim</span>
+        <span class="tool-chip chip-tool">Virtuoso QA</span>
+        <span class="tool-chip chip-tool">Momentic</span>
+        <span class="tool-chip chip-ai">Claude AI</span>
+      </div>
+      <div class="tool-desc">The biggest phase. Autonomous AI test agents across web, API, and mobile. Self-healing tests, low-code options, natural-language authoring, and CI/CD integration. Clients report up to 85% lower maintenance costs with Virtuoso QA. Anyone — QA, devs, or business users — can write tests in plain English.</div>
+    </div>
+
+    <!-- Phase 4 -->
+    <div class="phase-card reveal" style="--card-accent: linear-gradient(90deg,#f43f5e,#f59e0b); --card-glow: rgba(244,63,94,0.1);">
+      <div class="phase-number">PHASE 04</div>
+      <span class="phase-icon">🔍</span>
+      <div class="phase-title">Bug Detection &amp; Visual Testing</div>
+      <div class="tools-list">
+        <span class="tool-chip chip-mandatory">Applitools ★</span>
+        <span class="tool-chip chip-mandatory">BrowserStack ★</span>
+        <span class="tool-chip chip-ai">KaneAI</span>
+        <span class="tool-chip chip-tool">LambdaTest</span>
+        <span class="tool-chip chip-ai">Claude AI</span>
+      </div>
+      <div class="tool-desc">Applitools' Visual AI mimics human perception to catch subtle pixel-level bugs traditional tests miss. BrowserStack with KaneAI uses LLM-powered natural language for test authoring and debugging across 2000+ browser/OS combos. Claude analyzes error logs and failure screenshots to pinpoint root causes instantly.</div>
+    </div>
+
+    <!-- Phase 5 -->
+    <div class="phase-card reveal reveal-delay-1" style="--card-accent: linear-gradient(90deg,#10b981,#00e5ff); --card-glow: rgba(16,185,129,0.1);">
+      <div class="phase-number">PHASE 05</div>
+      <span class="phase-icon">📊</span>
+      <div class="phase-title">Test Analysis &amp; Reporting</div>
+      <div class="tools-list">
+        <span class="tool-chip chip-claude">Claude AI</span>
+        <span class="tool-chip chip-mandatory">BrowserStack Observability ★</span>
+        <span class="tool-chip chip-tool">PractiTest</span>
+        <span class="tool-chip chip-tool">Testomat.io</span>
+      </div>
+      <div class="tool-desc">Claude generates executive summaries, risk assessments, and release recommendations from raw pass/fail counts. BrowserStack Test Observability adds AI-powered root-cause analysis and intelligent failure grouping on existing suites. PractiTest provides hierarchical dashboards and full requirements traceability.</div>
+    </div>
+
+    <!-- Test Case Management -->
+    <div class="phase-card reveal reveal-delay-2" style="--card-accent: linear-gradient(90deg,#a78bfa,#7c3aed); --card-glow: rgba(124,58,237,0.15);">
+      <div class="phase-number">MANAGEMENT</div>
+      <span class="phase-icon">🗂️</span>
+      <div class="phase-title">Test Case Management Tools</div>
+      <div class="tools-list">
+        <span class="tool-chip chip-mandatory">TestRail ★</span>
+        <span class="tool-chip chip-tool">Testomat.io</span>
+        <span class="tool-chip chip-tool">PractiTest</span>
+        <span class="tool-chip chip-tool">Zephyr Scale</span>
+        <span class="tool-chip chip-tool">qTest</span>
+        <span class="tool-chip chip-tool">Xray (Jira)</span>
+      </div>
+      <div class="tool-desc">Dedicated test case management platforms organize manual and automated cases, track execution history, enforce review workflows, and generate traceability matrices. TestRail is the most widely adopted, with AI-assisted suggestions now built in. Testomat.io bridges manual and automated in a single modern interface.</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- OLD VS NEW TABLE -->
+<div id="old-vs-new" class="compare-section">
+  <div class="compare-inner">
+    <div class="section-label">Transformation</div>
+    <h2>Old Manual Way vs. New AI-Driven Way</h2>
+    <p class="subtitle">Every stage of QA, reimagined with a Human-in-the-Loop AI model. Less repetition, more critical thinking.</p>
+
+    <div class="table-wrap reveal">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:140px;">Phase</th>
+            <th>❌ Old Manual Way</th>
+            <th>✅ New AI-Driven Way</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="td-phase">Requirements</td>
+            <td class="td-old">Reading BRD/PRD documents and manually writing test cases from scratch — slow and error-prone.</td>
+            <td class="td-new">Feed the PRD / Jira ticket into <strong>Claude or ChatGPT</strong> → Generate 80–90% of functional, negative, boundary, and edge test scenarios automatically.</td>
+          </tr>
+          <tr>
+            <td class="td-phase">Test Planning</td>
+            <td class="td-old">Writing a 10-page Word test plan manually. Takes hours, often inconsistent across teams.</td>
+            <td class="td-new">Use <strong>Claude AI</strong> to generate a structured Test Plan including scope, strategy, risks, estimation, entry/exit criteria — then refine and customize.</td>
+          </tr>
+          <tr>
+            <td class="td-phase">Execution</td>
+            <td class="td-old">Clicking through every feature manually and executing full regression every release cycle.</td>
+            <td class="td-new">Automate "Happy Paths" by converting manual cases into <strong>Selenium/Playwright</strong> scripts using AI. Focus manual effort on exploratory and edge cases.</td>
+          </tr>
+          <tr>
+            <td class="td-phase">Maintenance</td>
+            <td class="td-old">Fixing broken automation scripts for hours after UI changes. Highly repetitive, low-value work.</td>
+            <td class="td-new">Paste failed scripts or error logs into <strong>Claude</strong> → Get root cause analysis, locator improvements, refactored stable code, and debugging guidance instantly.</td>
+          </tr>
+          <tr>
+            <td class="td-phase">Bug Reporting</td>
+            <td class="td-old">Manually writing long bug descriptions, gathering and organizing logs and screenshots.</td>
+            <td class="td-new">Provide rough notes + logs → <strong>Claude</strong> generates structured Jira bug reports with severity, impact analysis, and professional formatting.</td>
+          </tr>
+          <tr>
+            <td class="td-phase">Regression Reporting</td>
+            <td class="td-old">Manually summarizing pass/fail counts in Excel or Word — time-consuming with inconsistent quality.</td>
+            <td class="td-new">Provide execution numbers → <strong>Claude</strong> generates executive summary, risk assessment, and release recommendation automatically.</td>
+          </tr>
+          <tr>
+            <td class="td-phase">Traceability</td>
+            <td class="td-old">Creating RTM manually in Excel. Cross-referencing requirements and test cases is tedious and error-prone.</td>
+            <td class="td-new">Feed requirements + test cases into <strong>Claude</strong> → Generates Requirement Traceability Matrix and identifies coverage gaps automatically.</td>
+          </tr>
+          <tr>
+            <td class="td-phase">Risk Analysis</td>
+            <td class="td-old">Based only on personal experience and gut feeling — subjective and inconsistent.</td>
+            <td class="td-new">Ask <strong>Claude</strong> to perform risk-based analysis considering business impact, user load, security risks, and integration dependencies — comprehensive every time.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- CLAUDE AI SECTION -->
+<section id="claude" class="claude-section">
+  <div class="claude-inner">
+    <div class="section-label">Claude AI Deep Dive</div>
+    <h2>How Claude AI Powers QA<br>End-to-End</h2>
+    <p class="subtitle">From requirements to release, Claude integrates at every stage — and outperforms alternatives in QA-specific workflows.</p>
+
+    <div class="claude-grid">
+      <!-- Flow Diagram -->
+      <div class="flow-wrap reveal">
+        <div class="flow-title">⚡ Claude AI QA Workflow Loop</div>
+
+        <div class="flow-step">
+          <div class="flow-dot">01</div>
+          <div class="flow-text"><strong>Requirements / User Story input</strong><br>Paste BRD, Jira ticket, or user story directly into Claude</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-dot">02</div>
+          <div class="flow-text"><strong>Claude generates Test Plan + RTM</strong><br>Full structured plan with scope, risks, estimation &amp; traceability matrix</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-dot">03</div>
+          <div class="flow-text"><strong>Claude writes Test Cases</strong><br>Positive, negative, boundary, and edge cases — all scenarios covered</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-dot">04</div>
+          <div class="flow-text"><strong>You execute → Claude analyzes failures &amp; logs</strong><br>Paste error logs, screenshots, stack traces — Claude gives root-cause analysis</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-dot">05</div>
+          <div class="flow-text"><strong>Claude writes structured Bug Reports</strong><br>Professional Jira-ready reports with severity, steps, impact analysis</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-dot">06</div>
+          <div class="flow-text"><strong>Fix deployed → Claude suggests regression scope</strong><br>Smart regression recommendations based on what changed</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-dot">07</div>
+          <div class="flow-text"><strong>Claude generates Sprint QA Report</strong><br>Executive summary, pass/fail metrics, risk assessment, release recommendation</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-dot">↺</div>
+          <div class="flow-text"><strong>Repeat — much faster each time ⚡</strong><br>Each iteration, Claude learns context from your project and improves outputs</div>
+        </div>
+      </div>
+
+      <!-- Claude vs Others -->
+      <div>
+        <div class="compare-cards reveal reveal-delay-1">
+          <div class="compare-card">
+            <div class="compare-card-title">
+              <span>🟢 Claude AI</span>
+              <span class="badge badge-claude">RECOMMENDED FOR QA</span>
+            </div>
+            <div class="compare-rows">
+              <div class="compare-row">Superior long-context handling — can process entire BRD/PRD documents without losing detail</div>
+              <div class="compare-row">Structured, precise outputs ideal for test plans, RTMs, and formal bug reports</div>
+              <div class="compare-row">Excellent at multi-step reasoning — follows complex test logic chains accurately</div>
+              <div class="compare-row">Low hallucination rate on technical QA tasks — high reliability for test coverage</div>
+              <div class="compare-row">Nuanced negative test generation — identifies edge cases humans often overlook</div>
+              <div class="compare-row">Deep log analysis — spots patterns in long stack traces and CI/CD failure outputs</div>
+              <div class="compare-row">Constitutional AI alignment — avoids over-promising on ambiguous requirements</div>
+              <div class="compare-row">Handles 200K token context — ideal for large test suites, regression analysis, full regression scope</div>
+            </div>
+          </div>
+
+          <div class="compare-card">
+            <div class="compare-card-title">
+              <span>🟡 ChatGPT (GPT-4o)</span>
+              <span class="badge badge-chatgpt">GOOD ALTERNATIVE</span>
+            </div>
+            <div class="compare-rows">
+              <div class="compare-row neutral">Strongest for general-purpose test case generation and brainstorming</div>
+              <div class="compare-row neutral">Excellent plugin and tool-use ecosystem (DALL-E, Code Interpreter, browse)</div>
+              <div class="compare-row neutral">Higher tendency to add fluff or padding in formal QA documents</div>
+              <div class="compare-row neutral">Shorter effective context window impacts large document analysis</div>
+              <div class="compare-row neutral">Weaker at maintaining consistency across long multi-step QA sessions</div>
+              <div class="compare-row neutral">Good for automation code generation (Playwright/Selenium snippets)</div>
+            </div>
+          </div>
+
+          <div class="compare-card">
+            <div class="compare-card-title">
+              <span>🔵 Gemini</span>
+              <span class="badge badge-gemini">SPECIALIZED USE</span>
+            </div>
+            <div class="compare-rows">
+              <div class="compare-row neutral2">1M+ token context is excellent for massive test suites and huge codebases</div>
+              <div class="compare-row neutral2">Best native Google Workspace integration — Sheets, Docs, Drive for test artifacts</div>
+              <div class="compare-row neutral2">Weaker structured output quality — less consistent format in test plans</div>
+              <div class="compare-row neutral2">Strong multimodal — great for visual test analysis from UI screenshots</div>
+              <div class="compare-row neutral2">Still maturing for complex QA reasoning chains and edge case detection</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="winner-strip reveal reveal-delay-2">
+          <strong>Claude AI is the top choice for QA teams</strong> because it combines the longest reliable effective context, the most structured and precise formal outputs, the lowest hallucination rate on technical tasks, and the strongest multi-step reasoning — all critical for test planning, RTM generation, bug reporting, and regression scope analysis. Use ChatGPT for quick brainstorming and Gemini for Google Workspace workflows.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TOOL DEEP DIVE -->
+<div id="tools" class="tool-deep">
+  <div class="tool-deep-inner">
+    <div class="section-label">Complete Tool Reference</div>
+    <h2>Every Tool, Every Phase</h2>
+    <p class="subtitle">A comprehensive breakdown of all AI tools, test management platforms, and automation frameworks — with mandatory picks highlighted.</p>
+
+    <div class="phases-detail">
+
+      <!-- Phase 1 Detail -->
+      <div class="phase-detail-card reveal">
+        <div class="phase-detail-header">
+          <span class="phase-detail-icon">📋</span>
+          <div>
+            <div class="phase-detail-title">Phase 1 — Test Planning &amp; Documentation</div>
+            <div style="color:var(--muted);font-size:0.82rem;margin-top:0.2rem;">Transform requirements into complete test strategies instantly</div>
+          </div>
+        </div>
+        <div class="phase-detail-body">
+          <div class="tool-card">
+            <div class="tool-card-name">Claude AI <span class="tool-type-tag tag-claude">AI</span></div>
+            <div class="tool-card-desc">Generate complete test plans, risk analysis, coverage checklists, and RTMs from PRD or Jira tickets. Handles 200K+ token documents. Produces formal, structured outputs with minimal editing required. The #1 AI for QA planning tasks.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-card-name">ChatGPT <span class="tool-type-tag tag-ai">AI</span></div>
+            <div class="tool-card-desc">Great for brainstorming test scenarios, generating test strategy drafts, and producing quick checklists. Paste your requirement and ask for a full test plan — done in minutes. Best for exploratory ideation sessions.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-card-name">Notion AI <span class="tool-type-tag tag-platform">PLATFORM</span></div>
+            <div class="tool-card-desc">AI inside Notion workspaces — auto-summarizes requirements, generates test documentation templates, and creates collaborative QA environments with linked databases for test execution tracking.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-card-name">Confluence AI <span class="tool-type-tag tag-platform">PLATFORM</span></div>
+            <div class="tool-card-desc">Jira-native documentation platform with built-in AI for QA teams. Auto-generates test strategy pages, meeting summaries, and sprint QA reports. Tight integration with Jira test management workflows.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-card-name">Testomat.io <span class="tool-type-tag tag-mandatory">MANDATORY</span></div>
+            <div class="tool-card-desc">Mandatory tool for teams scaling from manual to automated testing. AI-powered test plan generation, requirements traceability, and analytics in one platform. Auto-generates documentation and links to test execution results seamlessly.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase 2 Detail -->
+      <div class="phase-detail-card reveal">
+        <div class="phase-detail-header">
+          <span class="phase-detail-icon">✍️</span>
+          <div>
+            <div class="phase-detail-title">Phase 2 — Test Case Writing &amp; Management</div>
+            <div style="color:var(--muted);font-size:0.82rem;margin-top:0.2rem;">AI-generated test cases + professional management platforms</div>
+          </div>
+        </div>
+        <div class="phase-detail-body">
+          <div class="tool-card">
+            <div class="tool-card-name">Claude AI <span class="tool-type-tag tag-claude">AI</span></div>
+            <div class="tool-card-desc">Write comprehensive positive, negative, boundary, and edge test cases from user stories. Generates Gherkin/BDD format, traditional step-based cases, or exploratory charters. Identifies coverage gaps and suggests missing scenarios human testers often skip.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-card-name">Testomat.io <span class="tool-type-tag tag-mandatory">MANDATORY</span></div>
+            <div class="tool-card-desc">The bridge between manual and automated testing. Supports BDD, Gherkin, and plain test case formats. Teams scale from manual to automated without changing workflows. AI optimization identifies redundant cases and coverage gaps in real time.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-card-name">TestRail <span class="tool-type-tag tag-management">MANAGEMENT</span></div>
+            <div class="tool-card-desc">Industry-standard test case management for enterprise QA teams. Manages manual and automated test cases, tracks execution history, enforces review workflows, and now includes AI-assisted test suggestions. Deep Jira and Selenium integration.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-card-name">Xray for Jira <span class="tool-type-tag tag-management">MANAGEMENT</span></div>
+            <div class="tool-card-desc">Native Jira test management plugin. Write, organize, and execute test cases directly within your Jira workflow. Full requirements traceability, real-time dashboards, and coverage reports without leaving your existing toolchain.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-card-name">GitHub Copilot <span class="tool-type-tag tag-ai">AI</span></div>
+            <div class="tool-card-desc">AI coding assistant for automation engineers. Write plain-English comments describing what a test should do — Copilot generates the full Selenium, Playwright, or API test script. Huge time saver for automation-heavy teams building large test suites.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-card-name">Cursor <span class="tool-type-tag tag-ai">AI</span></div>
+            <div class="tool-card-desc">AI-first code editor built for test automation. Full codebase awareness means it generates contextually correct Playwright/Selenium test scripts. Great for refactoring existing test suites, fixing flaky locators, and generating data-driven test variations.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase 3 Detail -->
+      <div class="phase-detail-card reveal">
+        <div class="phase-detail-header">
+          <span class="phase-detail-icon">🤖</span>
+          <div>
+            <div class="phase-detail-title">Phase 3 — Test Automation (The Big One)</div>
+            <div style="color:var(--muted);font-size:0.82rem;margin-top:0.2rem;">Self-healing, autonomous agents across web, API, and mobile</div>
+          </div>
+        </div>
+        <div class="phase-detail-body">
+          <div class="tool-card">
+            <div class="tool-card-name">Mabl <span class="tool-type-tag tag-mandatory">MANDATORY</span></div>
+            <div class="tool-card-desc">Autonomous AI test agents across web, API, and mobile. Tests are created from plain-language requirements and automatically adapt to UI changes (self-healing). Deep CI/CD integration means tests run on every commit. AI-driven insights surface failure patterns across test runs.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-card-name">Katalon Studio <span class="tool-type-tag tag-platform">PLATFORM</span></div>
+            <div class="tool-card-desc">All-in-one test automation platform for teams with mixed skill levels. Offers both low-code (drag-and-drop) and full-code modes in the same tool. Self-healing tests automatically fix broken locators after UI changes. AI-based test generation from user recordings.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-card-name">ACCELQ <span class="tool-type-tag tag-platform">PLATFORM</span></div>
+            <div class="tool-card-desc">Codeless, intent-based automation. Generative AI transforms natural language descriptions into reusable, self-healing test assets across web, API, and packaged apps (SAP, Salesforce). Zero coding required. Business analysts can write and maintain tests independently.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-card-name">Testim <span class="tool-type-tag tag-platform">PLATFORM</span></div>
+            <div class="tool-card-desc">AI-powered scriptless automation for fast-paced CI/CD environments. Smart locators use ML to find UI elements even when selectors change. Self-healing capabilities reduce maintenance overhead. Ideal for teams pushing multiple releases per week.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-card-name">Virtuoso QA <span class="tool-type-tag tag-platform">PLATFORM</span></div>
+            <div class="tool-card-desc">AI-native, self-healing test automation. Anyone — QA engineers, developers, or business users — can author tests in plain English. Clients report up to 85% lower test maintenance costs. Eliminates flakiness and accelerates release cycles significantly.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-card-name">Momentic <span class="tool-type-tag tag-platform">PLATFORM</span></div>
+            <div class="tool-card-desc">Any engineer can write and run end-to-end tests in plain English without deep framework expertise. Tracks user intent instead of exact DOM structure — natural language locators drastically reduce maintenance. Unlocks full E2E coverage for small teams without dedicated SDET resources.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-card-name">Claude AI (Script Repair) <span class="tool-type-tag tag-claude">AI</span></div>
+            <div class="tool-card-desc">Paste broken automation scripts, CI/CD failure logs, or Playwright error traces directly into Claude. Get instant root-cause analysis, improved locator strategies, refactored stable code, and debugging guidance — turning hours of manual debugging into a 5-minute fix.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase 4 Detail -->
+      <div class="phase-detail-card reveal">
+        <div class="phase-detail-header">
+          <span class="phase-detail-icon">🔍</span>
+          <div>
+            <div class="phase-detail-title">Phase 4 — Bug Detection &amp; Visual Testing</div>
+            <div style="color:var(--muted);font-size:0.82rem;margin-top:0.2rem;">AI-powered visual regression and cross-browser coverage at scale</div>
+          </div>
+        </div>
+        <div class="phase-detail-body">
+          <div class="tool-card">
+            <div class="tool-card-name">Applitools <span class="tool-type-tag tag-mandatory">MANDATORY</span></div>
+            <div class="tool-card-desc">AI-powered visual testing platform. The Visual AI engine mimics human perception to catch subtle UI bugs — layout shifts, color rendering differences, font inconsistencies — that functional tests miss entirely. Works across web, mobile, and desktop. Integrates with Selenium, Playwright, and Cypress.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-card-name">BrowserStack + KaneAI <span class="tool-type-tag tag-mandatory">MANDATORY</span></div>
+            <div class="tool-card-desc">Cloud testing grid combined with LLM-powered natural language test authoring and debugging. Test across 2000+ real browser and OS combinations. KaneAI lets testers write test steps in plain English — no selectors needed. Essential for teams needing cross-browser coverage at scale.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-card-name">LambdaTest <span class="tool-type-tag tag-platform">PLATFORM</span></div>
+            <div class="tool-card-desc">Cross-browser, cross-device testing cloud comparable to BrowserStack. Excellent for teams wanting competitive pricing with similar feature coverage. Supports Selenium, Playwright, and Cypress. HyperExecute provides blazing-fast parallel test execution with AI-powered failure analysis.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-card-name">Claude AI (Bug Analysis) <span class="tool-type-tag tag-claude">AI</span></div>
+            <div class="tool-card-desc">Provide rough notes, error logs, or screenshots to Claude — it generates a structured, professional Jira bug report with title, severity, environment, steps to reproduce, expected vs actual results, and business impact analysis. What took 20 minutes now takes 2 minutes.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase 5 Detail -->
+      <div class="phase-detail-card reveal">
+        <div class="phase-detail-header">
+          <span class="phase-detail-icon">📊</span>
+          <div>
+            <div class="phase-detail-title">Phase 5 — Test Analysis &amp; Reporting</div>
+            <div style="color:var(--muted);font-size:0.82rem;margin-top:0.2rem;">From raw data to executive-ready insights in seconds</div>
+          </div>
+        </div>
+        <div class="phase-detail-body">
+          <div class="tool-card">
+            <div class="tool-card-name">Claude AI (Reports) <span class="tool-type-tag tag-claude">AI</span></div>
+            <div class="tool-card-desc">Feed execution counts, pass/fail data, and open bugs into Claude. It generates a complete Sprint QA Report — executive summary, risk assessment, release recommendation, and defect trend analysis. Also generates RTMs from requirements + test cases and identifies coverage gaps.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-card-name">BrowserStack Observability <span class="tool-type-tag tag-mandatory">MANDATORY</span></div>
+            <div class="tool-card-desc">AI-powered observability layer on top of your existing test suite. Intelligent failure grouping clusters similar failures together so you fix root causes, not symptoms. AI root-cause analysis explains why tests fail. Dramatically speeds up large-scale automation debugging cycles.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-card-name">PractiTest <span class="tool-type-tag tag-management">MANAGEMENT</span></div>
+            <div class="tool-card-desc">Flexible test management with hierarchical filter trees and customizable dashboards. End-to-end traceability from requirements through test cases to defects. Supports complex testing workflows across multiple teams and projects. Strong reporting for compliance and audit requirements.</div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-card-name">Testomat.io Analytics <span class="tool-type-tag tag-platform">PLATFORM</span></div>
+            <div class="tool-card-desc">Built-in analytics dashboard within Testomat showing test execution trends, coverage metrics, flakiness reports, and team velocity. Ties together all phases — from planning through execution — giving QA leads a single source of truth for sprint reporting.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p>Built for modern QA teams · Powered by <span>AI-Enhanced Testing Workflows</span> · Human-in-the-Loop model</p>
+  <p style="margin-top:0.5rem;">★ = Mandatory / Strongly Recommended tools for professional QA teams</p>
+</footer>
+
+<script>
+  // Scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08 });
+  revealEls.forEach(el => observer.observe(el));
+
+  // Smooth active nav
+  const sections = document.querySelectorAll('section[id], div[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 120) current = s.id;
+    });
+    navLinks.forEach(a => {
+      a.style.color = a.getAttribute('href') === '#' + current ? 'var(--accent1)' : '';
+    });
+  });
+</script>
+</body>
+</html>
